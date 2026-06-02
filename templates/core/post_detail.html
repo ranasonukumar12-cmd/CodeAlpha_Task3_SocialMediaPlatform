@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Post - ConnectHub{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-7">
+<div class="card mb-4">
+    <div class="card-body p-4">
+        <div class="d-flex align-items-center mb-3">
+            <div class="avatar me-3">{{ post.author.username.0|upper }}</div>
+            <div><a href="{% url 'user_profile' post.author.username %}" class="fw-bold text-decoration-none text-dark">{{ post.author.username }}</a>
+            <div class="text-muted small">{{ post.created_at|timesince }} ago</div></div>
+        </div>
+        <p class="mb-3">{{ post.content }}</p>
+        {% if post.image %}<img src="{{ post.image.url }}" class="post-img mb-3" alt="">{% endif %}
+        <div class="border-top pt-3">
+            <a href="{% url 'like_post' post.id %}" class="btn-like {% if user in post.likes.all %}liked{% endif %}">
+                <i class="fas fa-heart me-1"></i>{{ post.likes_count }} Likes
+            </a>
+        </div>
+    </div>
+</div>
+<div class="card">
+    <div class="card-body p-4">
+        <h6 class="fw-bold mb-4"><i class="fas fa-comments me-2" style="color:var(--primary)"></i>Comments ({{ comments.count }})</h6>
+        {% for comment in comments %}
+        <div class="d-flex mb-3">
+            <div class="avatar avatar-sm me-2" style="width:36px;height:36px">{{ comment.author.username.0|upper }}</div>
+            <div class="comment-box flex-grow-1">
+                <strong class="small">{{ comment.author.username }}</strong>
+                <small class="text-muted ms-2">{{ comment.created_at|timesince }} ago</small>
+                <p class="mb-0 mt-1 small">{{ comment.content }}</p>
+            </div>
+        </div>{% endfor %}
+        {% if user.is_authenticated %}
+        <form method="post" action="{% url 'add_comment' post.id %}" class="mt-3">{% csrf_token %}
+            <div class="input-group">
+                <input type="text" name="content" class="form-control rounded-pill me-2" placeholder="Write a comment...">
+                <button class="btn btn-primary rounded-pill" type="submit"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </form>{% endif %}
+    </div>
+</div>
+</div></div>
+{% endblock %}

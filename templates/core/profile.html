@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}{{ profile_user.username }} - ConnectHub{% endblock %}
+{% block content %}
+<div class="card mb-4">
+    <div class="card-body p-5">
+        <div class="d-flex align-items-start gap-4">
+            <div class="avatar avatar-lg">{{ profile_user.username.0|upper }}</div>
+            <div class="flex-grow-1">
+                <h3 class="fw-bold mb-1">{{ profile_user.username }}</h3>
+                <p class="text-muted mb-3">{{ profile.bio|default:"No bio yet." }}</p>
+                <div class="d-flex gap-4 mb-4">
+                    <div class="text-center"><h5 class="fw-bold mb-0" style="color:var(--primary)">{{ posts.count }}</h5><small class="text-muted">Posts</small></div>
+                    <div class="text-center"><h5 class="fw-bold mb-0" style="color:var(--secondary)">{{ profile.followers_count }}</h5><small class="text-muted">Followers</small></div>
+                    <div class="text-center"><h5 class="fw-bold mb-0" style="color:#667eea">{{ profile.following_count }}</h5><small class="text-muted">Following</small></div>
+                </div>
+                {% if user.is_authenticated and profile_user != user %}
+                <a href="{% url 'follow_user' profile_user.username %}" class="btn {% if is_following %}btn-unfollow{% else %}btn-follow{% endif %} rounded-pill">
+                    {% if is_following %}<i class="fas fa-user-minus me-1"></i>Unfollow{% else %}<i class="fas fa-user-plus me-1"></i>Follow{% endif %}
+                </a>{% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row g-3">
+    {% for post in posts %}
+    <div class="col-12">
+        <div class="card post-card">
+            <div class="card-body p-4">
+                <p class="mb-2">{{ post.content }}</p>
+                {% if post.image %}<img src="{{ post.image.url }}" class="post-img mb-2" alt="">{% endif %}
+                <small class="text-muted"><i class="fas fa-heart me-1" style="color:var(--primary)"></i>{{ post.likes_count }} · <i class="fas fa-comment me-1"></i>{{ post.comments_count }} · {{ post.created_at|timesince }} ago</small>
+            </div>
+        </div>
+    </div>
+    {% empty %}<div class="col-12"><p class="text-muted text-center py-4">No posts yet.</p></div>{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block title %}Feed - ConnectHub{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <!-- Create Post -->
+        <div class="card mb-4">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="avatar">{{ user.username.0|upper }}</div>
+                    <h6 class="fw-bold mb-0">Create Post</h6>
+                </div>
+                <form method="post" action="{% url 'create_post' %}" enctype="multipart/form-data">{% csrf_token %}
+                    <textarea name="content" class="form-control border-0 bg-light rounded-3" rows="3" placeholder="What's on your mind, {{ user.username }}? ✨" style="resize:none"></textarea>
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                        <label class="btn btn-outline-secondary btn-sm rounded-pill"><i class="fas fa-image me-1"></i>Photo <input type="file" name="image" accept="image/*" hidden></label>
+                        <button type="submit" class="btn btn-primary px-4">Post <i class="fas fa-paper-plane ms-1"></i></button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Posts -->
+        {% for post in posts %}
+        <div class="card mb-4 post-card" style="animation-delay: {{ forloop.counter0 }}00ms">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="avatar me-3">{{ post.author.username.0|upper }}</div>
+                    <div class="flex-grow-1">
+                        <a href="{% url 'user_profile' post.author.username %}" class="fw-bold text-decoration-none text-dark">{{ post.author.username }}</a>
+                        <div class="text-muted small"><i class="fas fa-clock me-1"></i>{{ post.created_at|timesince }} ago</div>
+                    </div>
+                    {% if post.author == user %}
+                    <a href="{% url 'delete_post' post.id %}" class="btn btn-sm btn-outline-danger rounded-pill" onclick="return confirm('Delete?')"><i class="fas fa-trash"></i></a>
+                    {% endif %}
+                </div>
+                <p class="mb-3" style="font-size:1rem">{{ post.content }}</p>
+                {% if post.image %}<img src="{{ post.image.url }}" class="post-img mb-3" alt="">{% endif %}
+                <div class="d-flex gap-3 border-top pt-3">
+                    <a href="{% url 'like_post' post.id %}" class="btn-like {% if user in post.likes.all %}liked{% endif %}">
+                        <i class="fas fa-heart me-1"></i><strong>{{ post.likes_count }}</strong>
+                    </a>
+                    <a href="{% url 'post_detail' post.id %}" class="btn-like text-decoration-none">
+                        <i class="fas fa-comment me-1"></i><strong>{{ post.comments_count }}</strong>
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="card"><div class="card-body text-center py-5">
+            <i class="fas fa-fire fa-4x mb-3" style="color:var(--primary)"></i>
+            <h5>Your feed is empty!</h5>
+            <p class="text-muted">Follow people from <a href="{% url 'explore' %}">Explore</a></p>
+        </div></div>
+        {% endfor %}
+    </div>
+
+    <div class="col-md-4">
+        <!-- Profile card -->
+        <div class="card mb-4 sidebar">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="avatar me-3">{{ user.username.0|upper }}</div>
+                    <div><strong>{{ user.username }}</strong><div class="text-muted small">{{ user.email }}</div></div>
+                </div>
+                <a href="{% url 'user_profile' user.username %}" class="btn btn-outline-primary w-100 btn-sm rounded-pill mb-2">View Profile</a>
+                <a href="{% url 'explore' %}" class="btn btn-primary w-100 btn-sm rounded-pill"><i class="fas fa-compass me-1"></i>Explore</a>
+            </div>
+        </div>
+
+        <!-- Suggested Users -->
+        {% if suggested_users %}
+        <div class="card mb-4">
+            <div class="card-body p-4">
+                <h6 class="fw-bold mb-3">Suggested for You</h6>
+                {% for u in suggested_users %}
+                <div class="d-flex align-items-center mb-3">
+                    <div class="avatar avatar-sm me-2" style="width:38px;height:38px">{{ u.username.0|upper }}</div>
+                    <div class="flex-grow-1"><strong class="small">{{ u.username }}</strong></div>
+                    <a href="{% url 'follow_user' u.username %}" class="btn btn-follow btn-sm" style="font-size:0.75rem;padding:4px 12px">Follow</a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

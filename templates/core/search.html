@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Search - ConnectHub{% endblock %}
+{% block content %}
+<h4 class="fw-bold mb-4"><i class="fas fa-search me-2" style="color:var(--primary)"></i>Search results for "{{ query }}"</h4>
+<div class="row">
+    <div class="col-md-4">
+        <h6 class="fw-bold mb-3">Users ({{ users.count }})</h6>
+        {% for u in users %}
+        <div class="card mb-2 post-card"><div class="card-body d-flex align-items-center p-3">
+            <div class="avatar me-3">{{ u.username.0|upper }}</div>
+            <div class="flex-grow-1"><strong>{{ u.username }}</strong></div>
+            <a href="{% url 'user_profile' u.username %}" class="btn btn-follow btn-sm rounded-pill">View</a>
+        </div></div>
+        {% empty %}<p class="text-muted">No users found.</p>{% endfor %}
+    </div>
+    <div class="col-md-8">
+        <h6 class="fw-bold mb-3">Posts ({{ posts.count }})</h6>
+        {% for post in posts %}
+        <div class="card mb-3 post-card"><div class="card-body p-4">
+            <div class="d-flex align-items-center mb-2">
+                <div class="avatar avatar-sm me-2" style="width:36px;height:36px">{{ post.author.username.0|upper }}</div>
+                <a href="{% url 'user_profile' post.author.username %}" class="fw-bold text-decoration-none text-dark">{{ post.author.username }}</a>
+            </div>
+            <p class="mb-1">{{ post.content|truncatewords:30 }}</p>
+            <a href="{% url 'post_detail' post.id %}" class="btn btn-sm btn-outline-primary rounded-pill mt-2">View Post</a>
+        </div></div>
+        {% empty %}<p class="text-muted">No posts found.</p>{% endfor %}
+    </div>
+</div>
+{% endblock %}
